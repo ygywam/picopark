@@ -23,7 +23,13 @@
     </div>
     <div class="header-status">
       <!-- 방장용 인게임 제어 툴 -->
-      <div id="host-game-controls" class="hidden" style="display: flex; gap: 6px;">
+      <div id="host-game-controls" class="hidden" style="display: flex; gap: 6px; align-items: center;">
+        <button id="btn-solo-switch" class="btn-icon hidden" title="조종 캐릭터 전환 (Tab)" style="width: auto; padding: 0 10px; font-size: 0.82rem; font-weight: 800; border-radius: 9999px; background: #fef3c7; border-color: #f59e0b; color: #92400e;">
+          🔀 바꾸기 (Tab)
+        </button>
+        <button id="btn-solo-moveall" class="btn-icon hidden" title="모든 캐릭터 동시에 움직이기" style="width: auto; padding: 0 10px; font-size: 0.82rem; font-weight: 800; border-radius: 9999px;">
+          👥 다 같이
+        </button>
         <button id="btn-change-players" class="btn-icon" title="출전 선수 체인지 (다음 학생 투입)" style="width: auto; padding: 0 10px; font-size: 0.85rem; font-weight: 700; border-radius: 9999px;">
           🔄 선수 교체
         </button>
@@ -128,6 +134,10 @@
             입장하기
           </button>
         </div>
+
+        <button id="btn-solo-lobby" class="btn btn-secondary" style="margin-top: 6px; border-color: #f59e0b; color: #b45309; background: #fffbeb; font-weight: 800;">
+          <span>🧪 혼자서 스테이지 테스트하기 (Tab 전환)</span>
+        </button>
       </div>
 
       <!-- B. QR 스캔 접속 시: 학생용 단일 입장 버튼 (새 방 만들기 버튼 원천 차단) -->
@@ -217,9 +227,14 @@
           </div>
         </div>
 
-        <button id="btn-start-game" class="btn btn-success hidden">
-          🚀 전원 입장 완료 · 선택한 스테이지 시작하기
-        </button>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button id="btn-start-game" class="btn btn-success hidden" style="flex: 2; min-width: 220px;">
+            🚀 전원 입장 완료 · 선택한 스테이지 시작하기
+          </button>
+          <button id="btn-solo-test" class="btn btn-secondary hidden" style="flex: 1; min-width: 180px; border-color: #f59e0b; color: #b45309; background: #fffbeb; font-weight: 800;">
+            🧪 혼자 테스트 (Tab 전환)
+          </button>
+        </div>
         <p id="guest-waiting-text" class="lobby-subtitle hidden" style="margin-bottom: 0;">
           선생님(방장)이 스테이지를 설정하고 시작하기를 기다리고 있습니다...
         </p>

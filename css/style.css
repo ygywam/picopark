@@ -1292,6 +1292,12 @@ body {
   gap: 8px;
 }
 
+.btn-icon.is-active-toggle {
+  background: #4f46e5 !important;
+  color: #ffffff !important;
+  border-color: #3730a3 !important;
+}
+
 /* 화면 가시성 제어 */
 .hidden {
   display: none !important;

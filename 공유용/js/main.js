@@ -1,6 +1,6 @@
 // 피코파크 웹 멀티플레이어 - 메인 애플리케이션 (50개 스테이지 & 선수 선발/교체 시스템 탑재)
 
-import { network } from "./network.js";
+import { network, PLAYER_COLORS } from "./network.js";
 import { input } from "./input.js";
 import { sound } from "./audio.js";
 import { PlayerRenderer } from "./player.js";
@@ -43,6 +43,12 @@ class PicoParkApp {
     this.mobilePlayMode = "GAMEPAD";
     this.isTouchDevice = "ontouchstart" in window || navigator.maxTouchPoints > 0;
     this.isInvitedViaQR = false;
+
+    // 혼자 테스트 모드 (Tab으로 캐릭터 전환하며 스테이지 검증)
+    this.isSoloTest = false;
+    this.soloControlledIdx = 0;
+    this.soloMoveAll = false;
+    this.loopRunning = false;
 
     this.initDOM();
     this.populate50StagesDropdown();
@@ -157,6 +163,9 @@ class PicoParkApp {
   getNextPlayableStageIndex(fromIndex) {
     const summaries = getAllStageSummaries();
     const total = summaries.length;
+    if (this.isSoloTest) {
+      return (fromIndex + 1) % total;
+    }
     const connectedCount = network.players ? network.players.size : 1;
     const pCount = Math.max(2, connectedCount);
 
@@ -281,7 +290,9 @@ class PicoParkApp {
     this.inputRoomCode = document.getElementById("input-room-code");
     this.btnCreateRoom = document.getElementById("btn-create-room");
     this.btnJoinRoom = document.getElementById("btn-join-room");
+    this.btnSoloLobby = document.getElementById("btn-solo-lobby");
     this.btnStartGame = document.getElementById("btn-start-game");
+    this.btnSoloTest = document.getElementById("btn-solo-test");
     this.guestWaitingText = document.getElementById("guest-waiting-text");
 
     // 방장 50개 스테이지 & 선수 선발 제어
@@ -295,6 +306,8 @@ class PicoParkApp {
 
     // 인게임 상단 방장 제어 툴
     this.hostGameControls = document.getElementById("host-game-controls");
+    this.btnSoloSwitch = document.getElementById("btn-solo-switch");
+    this.btnSoloMoveAll = document.getElementById("btn-solo-moveall");
     this.btnChangePlayers = document.getElementById("btn-change-players");
     this.btnRestartStage = document.getElementById("btn-restart-stage");
     this.btnSkipStage = document.getElementById("btn-skip-stage");
@@ -521,6 +534,54 @@ class PicoParkApp {
       network.startGame(stageIdx, difficulty, activeIds);
     });
 
+    // 🧪 로비에서 바로 혼자 테스트 화면(스테이지 선택) 진입
+    if (this.btnSoloLobby) {
+      this.btnSoloLobby.addEventListener("click", () => {
+        sound.ensureStarted();
+        this.isSoloTest = true;
+        network.isHost = true;
+        network.roomCode = "TEST";
+        network.myId = "solo-0";
+        network.players.clear();
+        network.players.set("solo-0", {
+          id: "solo-0",
+          nickname: "테스트 1",
+          color: PLAYER_COLORS[0],
+          isHost: true,
+          x: 100, y: 500, vx: 0, vy: 0, isGrounded: true, facing: 1
+        });
+        this.onRoomReady("TEST", true);
+        this.populate50StagesDropdown(1);
+        this.showToast("🧪 스테이지를 고른 뒤 [혼자 테스트]를 누르면 Tab으로 전환하며 테스트할 수 있습니다!");
+      });
+    }
+
+    // 🧪 혼자 테스트 시작 (필요 인원수만큼 로컬 캐릭터 생성 + Tab 전환)
+    if (this.btnSoloTest) {
+      this.btnSoloTest.addEventListener("click", () => {
+        const stageIdx = parseInt(this.selectStartStage.value, 10) || 0;
+        this.startSoloTest(stageIdx);
+      });
+    }
+
+    // 🔀 혼자 테스트: 캐릭터 전환 (버튼 & Tab 키)
+    if (this.btnSoloSwitch) {
+      this.btnSoloSwitch.addEventListener("click", () => {
+        this.switchSoloCharacter();
+      });
+    }
+    if (this.btnSoloMoveAll) {
+      this.btnSoloMoveAll.addEventListener("click", () => {
+        this.toggleSoloMoveAll();
+      });
+    }
+    window.addEventListener("keydown", (e) => {
+      if (this.isSoloTest && this.gameState === "PLAYING" && e.code === "Tab") {
+        e.preventDefault();
+        this.switchSoloCharacter();
+      }
+    });
+
     // 🔄 선수 교체(체인지) 버튼
     this.btnChangePlayers.addEventListener("click", () => {
       if (!network.isHost) return;
@@ -537,7 +598,11 @@ class PicoParkApp {
     this.btnSkipStage.addEventListener("click", () => {
       if (network.isHost) {
         const nextIdx = this.getNextPlayableStageIndex(this.currentStageIndex);
-        this.loadStage(nextIdx, this.currentDifficulty);
+        if (this.isSoloTest) {
+          this.startSoloTest(nextIdx);
+        } else {
+          this.loadStage(nextIdx, this.currentDifficulty);
+        }
         this.showToast("다음 스테이지로 이동했습니다!");
       }
     });
@@ -775,12 +840,16 @@ class PicoParkApp {
 
     if (isHost) {
       this.btnStartGame.classList.remove("hidden");
+      if (this.btnSoloTest) this.btnSoloTest.classList.remove("hidden");
       this.hostStageSettings.classList.remove("hidden");
       this.hostGameControls.classList.remove("hidden");
       this.guestWaitingText.classList.add("hidden");
-      this.renderRoomQRCode(roomCode);
+      if (!this.isSoloTest) {
+        this.renderRoomQRCode(roomCode);
+      }
     } else {
       this.btnStartGame.classList.add("hidden");
+      if (this.btnSoloTest) this.btnSoloTest.classList.add("hidden");
       this.hostStageSettings.classList.add("hidden");
       this.hostGameControls.classList.add("hidden");
       this.guestWaitingText.classList.remove("hidden");
@@ -976,6 +1045,74 @@ class PicoParkApp {
     });
   }
 
+  // 🧪 혼자 테스트 모드 시작 (필요 인원수만큼 로컬 캐릭터 생성)
+  startSoloTest(stageIdx) {
+    const summaries = getAllStageSummaries();
+    const stageInfo = summaries[stageIdx] || summaries[0];
+    const req = stageInfo.requiredPlayers || 2;
+
+    this.isSoloTest = true;
+    this.soloControlledIdx = 0;
+    this.soloMoveAll = false;
+    this.currentDifficulty = this.selectDifficulty ? (this.selectDifficulty.value || "NORMAL") : "NORMAL";
+
+    network.isHost = true;
+    network.players.clear();
+    for (let i = 0; i < req; i++) {
+      const id = `solo-${i}`;
+      network.players.set(id, {
+        id,
+        nickname: `${i + 1}번`,
+        color: PLAYER_COLORS[i % PLAYER_COLORS.length],
+        isHost: i === 0,
+        x: 100, y: 500, vx: 0, vy: 0, isGrounded: true, facing: 1
+      });
+    }
+    network.myId = "solo-0";
+    this.activePlayerIds = new Set(network.players.keys());
+
+    this.loadStage(stageIdx, this.currentDifficulty);
+    this.gameState = "PLAYING";
+    this.screenRoom.classList.add("hidden");
+    this.screenGame.classList.remove("hidden");
+
+    if (this.btnSoloSwitch) {
+      this.btnSoloSwitch.classList.remove("hidden");
+      this.btnSoloSwitch.textContent = `🔀 1/${req}번 (Tab)`;
+    }
+    if (this.btnSoloMoveAll) {
+      this.btnSoloMoveAll.classList.remove("hidden");
+      this.btnSoloMoveAll.classList.remove("is-active-toggle");
+    }
+    if (this.btnChangePlayers) this.btnChangePlayers.classList.add("hidden");
+
+    this.showToast(`🧪 혼자 테스트 시작! (${req}명 · Tab 키로 캐릭터를 바꿔가며 테스트하세요)`);
+
+    if (!this.loopRunning) {
+      this.loopRunning = true;
+      requestAnimationFrame(this.gameLoop.bind(this));
+    }
+  }
+
+  switchSoloCharacter() {
+    const list = Array.from(network.players.values());
+    if (list.length === 0) return;
+    this.soloControlledIdx = (this.soloControlledIdx + 1) % list.length;
+    network.myId = list[this.soloControlledIdx].id;
+    if (this.btnSoloSwitch) {
+      this.btnSoloSwitch.textContent = `🔀 ${this.soloControlledIdx + 1}/${list.length}번 (Tab)`;
+    }
+    this.showToast(`🔀 현재 조종 캐릭터: ${list[this.soloControlledIdx].nickname}`);
+  }
+
+  toggleSoloMoveAll() {
+    this.soloMoveAll = !this.soloMoveAll;
+    if (this.btnSoloMoveAll) {
+      this.btnSoloMoveAll.classList.toggle("is-active-toggle", this.soloMoveAll);
+    }
+    this.showToast(this.soloMoveAll ? "👥 다 같이 이동 ON (전원 동시 조작)" : "👤 개별 이동 모드 (Tab으로 전환)");
+  }
+
   // 스테이지 로드
   loadStage(index, difficulty = "NORMAL") {
     this.currentStageIndex = index;
@@ -1052,14 +1189,22 @@ class PicoParkApp {
       ...this.gimmickManager.getActivePlatforms()
     ];
 
-    // 1. 내 캐릭터 물리 업데이트 (내가 출전 선수일 때만 조작)
-    const amIActive = this.activePlayerIds.size === 0 || this.activePlayerIds.has(network.myId);
-    if (myPlayer && amIActive) {
-      PhysicsEngine.updatePlayer(myPlayer, allPlatforms, keyInput);
+    // 1. 캐릭터 물리 업데이트
+    if (this.isSoloTest) {
+      const idleInput = { left: false, right: false, jump: false };
+      activePlayerList.forEach((p, idx) => {
+        const pInput = (this.soloMoveAll || idx === this.soloControlledIdx) ? keyInput : idleInput;
+        PhysicsEngine.updatePlayer(p, allPlatforms, pInput);
+      });
+    } else {
+      const amIActive = this.activePlayerIds.size === 0 || this.activePlayerIds.has(network.myId);
+      if (myPlayer && amIActive) {
+        PhysicsEngine.updatePlayer(myPlayer, allPlatforms, keyInput);
 
-      // 낭떠러지/화면 아래(y > 720)로 낙하 시 스폰 지점으로 복귀
-      if (myPlayer.y > 720) {
-        this.handlePlayerFall(myPlayer);
+        // 낭떠러지/화면 아래(y > 720)로 낙하 시 스폰 지점으로 복귀
+        if (myPlayer.y > 720) {
+          this.handlePlayerFall(myPlayer);
+        }
       }
     }
 
@@ -1071,8 +1216,8 @@ class PicoParkApp {
       PhysicsEngine.resolveRopePhysics(activePlayerList, { restLength: 150 });
     }
 
-    // 4. 내 입력 및 위치 전송
-    if (myPlayer) {
+    // 4. 내 입력 및 위치 전송 (혼자 테스트 모드가 아닐 때만)
+    if (myPlayer && !this.isSoloTest) {
       network.sendLocalInput({
         x: myPlayer.x,
         y: myPlayer.y,
@@ -1103,9 +1248,15 @@ class PicoParkApp {
         this.clearTimer++;
         if (this.clearTimer > 90) {
           const nextIdx = this.getNextPlayableStageIndex(this.currentStageIndex);
-          this.loadStage(nextIdx, this.currentDifficulty);
+          if (this.isSoloTest) {
+            this.startSoloTest(nextIdx);
+          } else {
+            this.loadStage(nextIdx, this.currentDifficulty);
+          }
         }
       }
+
+      if (this.isSoloTest) return;
 
       network.broadcastGameState({
         stageIndex: this.currentStageIndex,
