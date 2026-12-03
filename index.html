@@ -185,9 +185,19 @@
           </div>
         </div>
 
-        <!-- 우측: 참가자 아바타 그리드 -->
-        <div id="lobby-player-grid" class="player-grid" style="flex: 1;">
-          <!-- 참가자 카드가 동적으로 추가됨 -->
+        <!-- 우측: 스테이지 미리보기 + 참가자 아바타 그리드 -->
+        <div style="flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 260px;">
+          <div id="stage-preview-panel" class="stage-preview-panel hidden">
+            <canvas id="stage-preview-canvas" width="384" height="216"></canvas>
+            <div class="stage-preview-info">
+              <div id="stage-preview-title" class="stage-preview-title">스테이지를 선택하세요</div>
+              <div id="stage-preview-desc" class="stage-preview-desc">선택한 스테이지의 맵 구조와 기믹이 여기에 표시됩니다.</div>
+            </div>
+          </div>
+
+          <div id="lobby-player-grid" class="player-grid">
+            <!-- 참가자 카드가 동적으로 추가됨 -->
+          </div>
         </div>
       </div>
 

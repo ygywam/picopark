@@ -157,6 +157,108 @@ class PicoParkApp {
     }
 
     this.updateRequiredCountLabel();
+    this.renderStagePreview(curSelectedIdx);
+  }
+
+  // 선택한 스테이지의 16:9 미니맵 미리보기 렌더링
+  renderStagePreview(stageIndex) {
+    const panel = document.getElementById("stage-preview-panel");
+    const canvas = document.getElementById("stage-preview-canvas");
+    const titleEl = document.getElementById("stage-preview-title");
+    const descEl = document.getElementById("stage-preview-desc");
+    if (!panel || !canvas) return;
+
+    const stage = getStageData(stageIndex, 6);
+    if (!stage) return;
+
+    if (titleEl) {
+      const ropeTag = stage.ropeEnabled ? " · 🪢 밧줄" : "";
+      titleEl.textContent = `[${stage.requiredPlayers}인 이상${ropeTag}] ${stage.name}`;
+    }
+    if (descEl) {
+      descEl.textContent = stage.description || "";
+    }
+
+    const ctx = canvas.getContext("2d");
+    const scaleX = canvas.width / 1280;
+    const scaleY = canvas.height / 720;
+
+    ctx.save();
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.scale(scaleX, scaleY);
+
+    // 하늘 배경
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, 720);
+    skyGrad.addColorStop(0, "#e0f2fe");
+    skyGrad.addColorStop(1, "#fefce8");
+    ctx.fillStyle = skyGrad;
+    ctx.fillRect(0, 0, 1280, 720);
+
+    // 플랫폼
+    (stage.platforms || []).forEach(p => {
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(p.x, p.y, p.width, p.height);
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(p.x, p.y, p.width, Math.min(12, p.height * 0.4));
+    });
+
+    // 점선 다리
+    (stage.bridges || []).forEach(br => {
+      ctx.strokeStyle = br.requireAll ? "#f43f5e" : "#10b981";
+      ctx.lineWidth = 4;
+      ctx.setLineDash([12, 10]);
+      ctx.strokeRect(br.x, br.y, br.width, br.height);
+      ctx.setLineDash([]);
+    });
+
+    // 스위치
+    (stage.switches || []).forEach(sw => {
+      ctx.fillStyle = "#f43f5e";
+      ctx.fillRect(sw.x, sw.y - 6, sw.width || 48, 12);
+    });
+
+    // 협동 블록
+    (stage.pushBlocks || []).forEach(pb => {
+      ctx.fillStyle = "#f59e0b";
+      ctx.fillRect(pb.x, pb.y, pb.width || 72, pb.height || 72);
+      ctx.strokeStyle = "#78350f";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(pb.x, pb.y, pb.width || 72, pb.height || 72);
+    });
+
+    // 열쇠
+    const keys = stage.keys && stage.keys.length > 0 ? stage.keys : [stage.key];
+    keys.forEach(k => {
+      if (!k) return;
+      ctx.fillStyle = "#facc15";
+      ctx.strokeStyle = "#b45309";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(k.x + 14, k.y + 14, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    });
+
+    // 문
+    if (stage.door) {
+      ctx.fillStyle = "#334155";
+      ctx.fillRect(stage.door.x, stage.door.y, 48, 64);
+      ctx.fillStyle = "#fbbf24";
+      ctx.beginPath();
+      ctx.arc(stage.door.x + 36, stage.door.y + 34, 5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 스폰 위치 마커
+    if (stage.spawnPoint) {
+      const count = Math.min(4, stage.requiredPlayers || 2);
+      for (let i = 0; i < count; i++) {
+        ctx.fillStyle = PLAYER_COLORS[i % PLAYER_COLORS.length];
+        ctx.fillRect(stage.spawnPoint.x + i * 38, stage.spawnPoint.y, 32, 32);
+      }
+    }
+
+    ctx.restore();
   }
 
   // 현재 접속 인원수로 클리어 가능한 다음 스테이지 인덱스 탐색 (불가능한 인원수 스테이지 자동 건너뛰기)
@@ -843,7 +945,15 @@ class PicoParkApp {
       this.hostStageSettings.classList.remove("hidden");
       this.hostGameControls.classList.remove("hidden");
       this.guestWaitingText.classList.add("hidden");
-      if (!this.isSoloTest) {
+      const previewPanel = document.getElementById("stage-preview-panel");
+      if (previewPanel) previewPanel.classList.remove("hidden");
+      const qrWrapper = document.querySelector(".qr-box-wrapper");
+      if (this.isSoloTest) {
+        if (qrWrapper) qrWrapper.style.display = "none";
+        if (this.lobbyPlayerGrid) this.lobbyPlayerGrid.classList.add("hidden");
+      } else {
+        if (qrWrapper) qrWrapper.style.display = "";
+        if (this.lobbyPlayerGrid) this.lobbyPlayerGrid.classList.remove("hidden");
         this.renderRoomQRCode(roomCode);
       }
     } else {

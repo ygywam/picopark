@@ -1298,6 +1298,55 @@ body {
   border-color: #3730a3 !important;
 }
 
+/* 스테이지 실시간 미리보기 패널 */
+.stage-preview-panel {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 10px;
+}
+
+#stage-preview-canvas {
+  width: 224px;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  border: 2px solid #cbd5e1;
+  background: #e0f2fe;
+  flex-shrink: 0;
+  display: block;
+}
+
+.stage-preview-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.stage-preview-title {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #1e293b;
+  margin-bottom: 4px;
+}
+
+.stage-preview-desc {
+  font-size: 0.78rem;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+@media (max-width: 768px) {
+  .stage-preview-panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  #stage-preview-canvas {
+    width: 100%;
+  }
+}
+
 /* 화면 가시성 제어 */
 .hidden {
   display: none !important;
