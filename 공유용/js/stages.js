@@ -258,16 +258,16 @@ const STAGE_DATABASE = [
     requiredPlayers: 2,
     description: "스택킹과 밧줄 번지, 동시 스위치로 2인 마스터 타워를 탈출하세요!",
     spawnPoint: { x: 80, y: 604 },
-    ropeEnabled: true,
+    ropeEnabled: false,
     platforms: [
       { x: 0, y: 640, width: 1280, height: 80 },
       { x: 140, y: 480, width: 440, height: 24 },
       { x: 680, y: 320, width: 600, height: 24 }
     ],
     bridges: [
-      { x: 580, y: 480, width: 100, height: 24, triggerSwitchId: "sw-tower-2p" },
+      { x: 580, y: 480, width: 45, height: 24, triggerSwitchId: "sw-tower-2p" },
       { x: 60, y: 560, width: 80, height: 20, triggerSwitchId: "sw-tower-2p" },
-      { x: 620, y: 400, width: 60, height: 20, triggerSwitchId: "sw-tower-2p" }
+      { x: 630, y: 400, width: 50, height: 20, triggerSwitchId: "sw-tower-2p" }
     ],
     switches: [
       { x: 260, y: 470, targetId: "sw-tower-2p", width: 54 },
@@ -494,14 +494,14 @@ const STAGE_DATABASE = [
     requiredPlayers: 3,
     description: "스택킹과 로프, 스위치를 모두 동원하여 3인 최종 관문을 돌파하세요!",
     spawnPoint: { x: 80, y: 424 },
-    ropeEnabled: true,
+    ropeEnabled: false,
     platforms: [
       { x: 0, y: 460, width: 380, height: 260 },
       { x: 500, y: 640, width: 340, height: 80 },
       { x: 920, y: 460, width: 360, height: 260 }
     ],
     bridges: [
-      { x: 380, y: 460, width: 540, height: 24, triggerSwitchId: "sw-tri-master-step" },
+      { x: 380, y: 460, width: 440, height: 24, triggerSwitchId: "sw-tri-master-step" },
       { x: 840, y: 550, width: 80, height: 20, triggerSwitchId: "sw-tri-master-step" }
     ],
     switches: [
@@ -732,14 +732,14 @@ const STAGE_DATABASE = [
     requiredPlayers: 4,
     description: "4인의 완벽한 호흡으로 마스터 스테이지의 모든 장애물을 돌파하세요!",
     spawnPoint: { x: 80, y: 424 },
-    ropeEnabled: true,
+    ropeEnabled: false,
     platforms: [
       { x: 0, y: 460, width: 340, height: 260 },
       { x: 440, y: 640, width: 400, height: 80 },
       { x: 940, y: 460, width: 340, height: 260 }
     ],
     bridges: [
-      { x: 340, y: 460, width: 600, height: 24, triggerSwitchId: "sw-4p-master-step" },
+      { x: 340, y: 460, width: 500, height: 24, triggerSwitchId: "sw-4p-master-step" },
       { x: 860, y: 550, width: 80, height: 20, triggerSwitchId: "sw-4p-master-step" }
     ],
     switches: [
@@ -976,14 +976,14 @@ const STAGE_DATABASE = [
     requiredPlayers: 6,
     description: "스택킹, 밧줄, 스위치가 총동원된 6인 모둠 최종 졸업 시험!",
     spawnPoint: { x: 80, y: 424 },
-    ropeEnabled: true,
+    ropeEnabled: false,
     platforms: [
       { x: 0, y: 460, width: 360, height: 260 },
       { x: 440, y: 640, width: 400, height: 80 },
       { x: 920, y: 460, width: 360, height: 260 }
     ],
     bridges: [
-      { x: 360, y: 460, width: 560, height: 24, triggerSwitchId: "sw-6p-final-step" },
+      { x: 360, y: 460, width: 460, height: 24, triggerSwitchId: "sw-6p-final-step" },
       { x: 840, y: 550, width: 80, height: 20, triggerSwitchId: "sw-6p-final-step" }
     ],
     switches: [
@@ -1226,14 +1226,14 @@ const STAGE_DATABASE = [
     requiredPlayers: 6,
     description: "스택킹, 밧줄 번지, 메가 블록, 전원 스위치! 반 전체가 하나 되는 전설의 피날레!",
     spawnPoint: { x: 80, y: 424 },
-    ropeEnabled: true,
+    ropeEnabled: false,
     platforms: [
       { x: 0, y: 460, width: 340, height: 260 },
       { x: 420, y: 640, width: 440, height: 80 },
       { x: 940, y: 460, width: 340, height: 260 }
     ],
     bridges: [
-      { x: 340, y: 460, width: 600, height: 24, triggerSwitchId: "sw-grand-final-step" },
+      { x: 340, y: 460, width: 500, height: 24, triggerSwitchId: "sw-grand-final-step" },
       { x: 860, y: 550, width: 80, height: 20, triggerSwitchId: "sw-grand-final-step" }
     ],
     switches: [
@@ -1395,7 +1395,7 @@ const STAGE_DATABASE = [
       { x: 600, y: 420, width: 320, height: 24, triggerSwitchId: "sw-cmd4-bridge-step" }
     ],
     switches: [
-      { x: 260, y: 410, targetId: "sw-cmd4-bridge-step", width: 54 },
+      { x: 500, y: 410, targetId: "sw-cmd4-bridge-step", width: 54 },
       { x: 960, y: 410, targetId: "sw-cmd4-bridge-step", width: 54 }
     ],
     pushBlocks: [],
@@ -1597,7 +1597,7 @@ const STAGE_DATABASE = [
       { x: 880, y: 530, width: 80, height: 20, triggerSwitchId: "sw-cmd9-stairs" }
     ],
     switches: [
-      { x: 440, y: 630, targetId: "sw-cmd9-stairs", width: 50 },
+      { x: 680, y: 630, targetId: "sw-cmd9-stairs", width: 50 },
       { x: 990, y: 410, targetId: "sw-cmd9-stairs", width: 50 }
     ],
     pushBlocks: [],
