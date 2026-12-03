@@ -295,10 +295,9 @@ class PicoParkApp {
     this.btnSoloTest = document.getElementById("btn-solo-test");
     this.guestWaitingText = document.getElementById("guest-waiting-text");
 
-    // 방장 50개 스테이지 & 선수 선발 제어
+    // 방장 60개 스테이지 & 선수 선발 제어
     this.hostStageSettings = document.getElementById("host-stage-settings");
     this.selectStartStage = document.getElementById("select-start-stage");
-    this.selectDifficulty = document.getElementById("select-difficulty");
     this.btnRandomStage = document.getElementById("btn-random-stage");
     this.modeAllPlayers = document.getElementById("mode-all-players");
     this.modeSelectPlayers = document.getElementById("mode-select-players");
@@ -510,7 +509,7 @@ class PicoParkApp {
     // 게임 시작 버튼 (스테이지 최소 인원 엄격 검증 & 대표 선수 선발 모드 지원)
     this.btnStartGame.addEventListener("click", () => {
       const stageIdx = parseInt(this.selectStartStage.value, 10) || 0;
-      const difficulty = this.selectDifficulty.value || "NORMAL";
+      const difficulty = "NORMAL";
       const summaries = getAllStageSummaries();
       const stageInfo = summaries[stageIdx] || summaries[0];
       const req = stageInfo.requiredPlayers || 1;
@@ -1500,7 +1499,6 @@ class PicoParkApp {
     } else {
       // 일반 스테이지 플로팅 필(Pill) HUD
       ctx.save();
-      const diffTag = this.currentDifficulty === "EASY" ? "🌱 쉬움" : this.currentDifficulty === "HARD" ? "🔥 매운맛" : "⚡ 보통";
       const entered = this.gimmickManager.door.enteredPlayers ? this.gimmickManager.door.enteredPlayers.size : 0;
 
       // 좌측 스테이지 정보 카드
@@ -1516,7 +1514,7 @@ class PicoParkApp {
       ctx.fillStyle = "#4f46e5";
       ctx.font = "bold 16px sans-serif";
       ctx.textAlign = "left";
-      ctx.fillText(`👥 ${this.currentStage.requiredPlayers}인 이상 · ${this.currentStage.name} (${diffTag})`, 34, 36);
+      ctx.fillText(`👥 ${this.currentStage.requiredPlayers}인 이상 · ${this.currentStage.name}`, 34, 36);
 
       ctx.font = "13px sans-serif";
       ctx.fillStyle = "#475569";
