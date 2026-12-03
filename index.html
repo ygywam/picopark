@@ -178,47 +178,40 @@
       </div>
 
       <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 10px;">
-        <!-- 선생님(방장) 전용: 50개 스테이지 & 선수 선발/교체 설정 카드 -->
+        <!-- 선생님(방장) 전용: 60개 스테이지 카드 브라우저 & 선수 선발/교체 설정 카드 -->
         <div id="host-stage-settings" class="host-settings-card hidden">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-            <strong style="font-size: 1rem; color: #1e293b;">🎯 50개 스테이지 & 출전 선수 설정</strong>
-            <button id="btn-random-stage" class="btn btn-secondary" style="width: auto; padding: 6px 14px; font-size: 0.85rem; border-color: #6366f1; color: #4f46e5; font-weight: 800;">
-              🎲 랜덤 스테이지 뽑기!
-            </button>
-          </div>
-
-          <!-- A. 스테이지 및 난이도 선택 -->
-          <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
-            <div style="flex: 3; min-width: 240px;">
-              <label for="select-start-stage" class="input-label">선택된 스테이지 (총 50개)</label>
-              <select id="select-start-stage" class="text-input" style="padding: 8px 10px; font-weight: 700; font-size: 0.9rem;">
-                <!-- 50개 스테이지가 카테고리별로 동적 주입됨 -->
-              </select>
-            </div>
-
-            <div style="flex: 1; min-width: 120px;">
-              <label for="select-difficulty" class="input-label">난이도</label>
-              <select id="select-difficulty" class="text-input" style="padding: 8px 10px; font-weight: 700; font-size: 0.9rem;">
+          <div class="host-settings-top">
+            <strong style="font-size: 1rem; color: #1e293b;">🎯 스테이지 선택 (총 60개 · 인원수 맞춤)</strong>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <select id="select-difficulty" class="text-input difficulty-select" aria-label="난이도">
                 <option value="EASY">🌱 쉬움</option>
                 <option value="NORMAL" selected>⚡ 보통</option>
                 <option value="HARD">🔥 매운맛</option>
               </select>
+              <button id="btn-random-stage" class="btn btn-secondary btn-random-pill">
+                🎲 랜덤 뽑기
+              </button>
             </div>
           </div>
 
+          <!-- 숨겨진 호환용 select + 시각적 카테고리 탭 & 스테이지 카드 그리드 -->
+          <select id="select-start-stage" class="hidden"></select>
+          <div id="stage-category-tabs" class="stage-category-tabs"></div>
+          <div id="stage-card-grid" class="stage-card-grid"></div>
+
           <!-- B. 출전 방식 선택 (전원 동시 vs 대표 선수 선발) -->
-          <div style="background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <div class="play-mode-bar">
             <div>
-              <span style="font-size: 0.85rem; font-weight: 700; color: #334155;">출전 방식:</span>
-              <label style="margin-left: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
+              <span style="font-size: 0.85rem; font-weight: 800; color: #334155;">출전 방식:</span>
+              <label style="margin-left: 10px; font-size: 0.85rem; font-weight: 700; cursor: pointer;">
                 <input type="radio" name="play-mode" id="mode-all-players" value="ALL" checked> 🌟 전원 출전
               </label>
-              <label style="margin-left: 12px; font-size: 0.85rem; font-weight: 600; cursor: pointer;">
-                <input type="radio" name="play-mode" id="mode-select-players" value="SELECT"> 🎯 대표 선수 선발 (<span id="text-req-count">2</span>명)
+              <label style="margin-left: 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer;">
+                <input type="radio" name="play-mode" id="mode-select-players" value="SELECT"> 🎯 대표 선수 딱 <span id="text-req-count">2</span>명
               </label>
             </div>
 
-            <button id="btn-auto-pick-players" class="btn btn-secondary hidden" style="width: auto; padding: 4px 10px; font-size: 0.8rem; font-weight: 700;">
+            <button id="btn-auto-pick-players" class="btn btn-secondary hidden" style="width: auto; padding: 5px 12px; font-size: 0.8rem; font-weight: 700;">
               🎲 선수 랜덤 추첨
             </button>
           </div>

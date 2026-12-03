@@ -15,6 +15,7 @@ class PicoParkApp {
     this.ctx = this.canvas.getContext("2d");
     
     this.currentStageIndex = 0;
+    this.activeCategoryIndex = 0;
     this.currentDifficulty = "NORMAL";
     this.gimmickManager = new GimmickManager();
     this.lastWrongKeyAlert = null;
@@ -50,56 +51,103 @@ class PicoParkApp {
     this.initOrientationHandler();
   }
 
-  // 접속 인원수(pCount) 이하로 클리어 가능한 스테이지만 필터링하여 드롭다운에 채움
+  // 스테이지 카테고리 탭 & 카드 그리드 렌더링 (인원수 부족 시 잠금 표시)
   populate50StagesDropdown(customPCount) {
     const select = document.getElementById("select-start-stage");
-    if (!select) return;
-
-    // 현재 접속 인원수 (호스트 혼자 대기 중일 때는 2인 스테이지를 기본으로 테스트할 수 있도록 최소 2 보장)
+    const tabsWrap = document.getElementById("stage-category-tabs");
+    const gridWrap = document.getElementById("stage-card-grid");
     const connectedCount = network.players ? network.players.size : 1;
-    const pCount = customPCount !== undefined ? customPCount : Math.max(2, connectedCount);
-
-    const prevVal = select.value;
-    select.innerHTML = "";
+    const pCount = customPCount !== undefined ? customPCount : connectedCount;
 
     const summaries = getAllStageSummaries();
-    
-    // 현재 인원수로 클리어 가능한 스테이지(requiredPlayers <= pCount)만 필터링!
-    // (2인 접속: 2인 스테이지만 / 3인 접속: 2, 3인 스테이지 / 5인 접속: 2, 3, 4, 5인 스테이지)
-    const availableSummaries = summaries.filter(s => s.requiredPlayers <= pCount);
 
-    STAGE_CATEGORIES.forEach(cat => {
-      const items = availableSummaries.filter(s => {
-        if (cat.id === "cat-2p") return s.index >= 0 && s.index < 10;
-        if (cat.id === "cat-3p") return s.index >= 10 && s.index < 20;
-        if (cat.id === "cat-4p") return s.index >= 20 && s.index < 30;
-        if (cat.id === "cat-group") return s.index >= 30 && s.index < 40;
-        if (cat.id === "cat-class") return s.index >= 40 && s.index < 50;
-        if (cat.id === "cat-commandments") return s.index >= 50 && s.index < 60;
-        return false;
+    if (select) {
+      const prevVal = select.value;
+      select.innerHTML = "";
+      summaries.forEach(item => {
+        const opt = document.createElement("option");
+        opt.value = item.index;
+        opt.textContent = `[${item.requiredPlayers}인+] ${item.name}`;
+        select.appendChild(opt);
       });
-
-      if (items.length > 0) {
-        const group = document.createElement("optgroup");
-        group.label = `${cat.title} (${items.length}개 도전 가능)`;
-
-        items.forEach(item => {
-          const opt = document.createElement("option");
-          opt.value = item.index;
-          const ropeTag = item.ropeEnabled ? " 🪢[밧줄]" : "";
-          opt.textContent = `[${item.requiredPlayers}인] ${item.name}${ropeTag}`;
-          group.appendChild(opt);
-        });
-
-        select.appendChild(group);
+      if (summaries.some(s => s.index == prevVal)) {
+        select.value = prevVal;
+      } else {
+        select.value = "0";
       }
+    }
+
+    const curSelectedIdx = select ? (parseInt(select.value, 10) || 0) : this.currentStageIndex;
+
+    const getCatItems = (catId) => summaries.filter(s => {
+      if (catId === "cat-2p") return s.index >= 0 && s.index < 10;
+      if (catId === "cat-3p") return s.index >= 10 && s.index < 20;
+      if (catId === "cat-4p") return s.index >= 20 && s.index < 30;
+      if (catId === "cat-group") return s.index >= 30 && s.index < 40;
+      if (catId === "cat-class") return s.index >= 40 && s.index < 50;
+      if (catId === "cat-commandments") return s.index >= 50 && s.index < 60;
+      return false;
     });
 
-    // 이전에 선택했던 스테이지가 현재 필터에도 존재하면 유지, 없으면 첫 번째 선택
-    if (availableSummaries.some(s => s.index == prevVal)) {
-      select.value = prevVal;
-    } else if (availableSummaries.length > 0) {
-      select.value = availableSummaries[0].index;
+    if (tabsWrap) {
+      tabsWrap.innerHTML = "";
+      STAGE_CATEGORIES.forEach((cat, cIdx) => {
+        const items = getCatItems(cat.id);
+        const playableCount = items.filter(s => s.requiredPlayers <= pCount).length;
+        const tabBtn = document.createElement("button");
+        tabBtn.type = "button";
+        tabBtn.className = "cat-tab-btn" + (this.activeCategoryIndex === cIdx ? " active" : "");
+        const shortTitle = cat.title.replace(/\s*\(.*?\)/, "");
+        tabBtn.innerHTML = `<span>${shortTitle}</span><span class="cat-count-pill">${playableCount}/${items.length}</span>`;
+        tabBtn.addEventListener("click", () => {
+          this.activeCategoryIndex = cIdx;
+          this.populate50StagesDropdown(customPCount);
+        });
+        tabsWrap.appendChild(tabBtn);
+      });
+    }
+
+    if (gridWrap) {
+      gridWrap.innerHTML = "";
+      const activeCat = STAGE_CATEGORIES[this.activeCategoryIndex] || STAGE_CATEGORIES[0];
+      const items = getCatItems(activeCat.id);
+
+      items.forEach(item => {
+        const isLocked = pCount < item.requiredPlayers;
+        const isSelected = curSelectedIdx === item.index;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "stage-card" + (isSelected ? " selected" : "") + (isLocked ? " locked" : "");
+
+        const numStr = String(item.index + 1).padStart(2, "0");
+        const cleanName = item.name.replace(/^STAGE\s*\d+\s*·\s*/, "");
+        card.innerHTML = `
+          <div class="stage-card-top">
+            <span class="stage-num-badge">${numStr}</span>
+            <span class="stage-req-pill ${isLocked ? "locked" : ""}">
+              ${isLocked ? `🔒 ${item.requiredPlayers}명 필요` : `👥 ${item.requiredPlayers}명+`}
+            </span>
+          </div>
+          <div class="stage-card-title">${cleanName}</div>
+          <div class="stage-card-meta">
+            ${item.ropeEnabled ? '<span class="stage-tag">🪢 밧줄</span>' : '<span class="stage-tag">🧩 협동</span>'}
+          </div>
+        `;
+
+        card.addEventListener("click", () => {
+          if (select) select.value = String(item.index);
+          this.updateRequiredCountLabel();
+          if (this.playMode === "SELECT") {
+            this.autoPickPlayers();
+          }
+          this.populate50StagesDropdown(customPCount);
+          if (isLocked) {
+            this.showToast(`🔒 이 스테이지는 최소 ${item.requiredPlayers}명이 모여야 시작할 수 있습니다! (현재 ${pCount}명)`);
+          }
+        });
+
+        gridWrap.appendChild(card);
+      });
     }
 
     this.updateRequiredCountLabel();
@@ -121,16 +169,25 @@ class PicoParkApp {
     return (fromIndex + 1) % total;
   }
 
-  // 현재 선택된 스테이지의 필요 인원 라벨 갱신
+  // 현재 선택된 스테이지의 필요 인원 라벨 및 시작 버튼 상태 갱신
   updateRequiredCountLabel() {
     const select = document.getElementById("select-start-stage");
     const countSpan = document.getElementById("text-req-count");
-    if (!select || !countSpan) return;
+    if (!select) return;
 
     const summaries = getAllStageSummaries();
     const curIdx = parseInt(select.value, 10) || 0;
     const stageInfo = summaries[curIdx] || summaries[0];
-    countSpan.textContent = stageInfo.requiredPlayers;
+    if (countSpan) countSpan.textContent = stageInfo.requiredPlayers;
+
+    if (this.btnStartGame && network.isHost) {
+      const connectedCount = network.players ? network.players.size : 1;
+      const isLocked = connectedCount < stageInfo.requiredPlayers;
+      this.btnStartGame.disabled = isLocked;
+      this.btnStartGame.textContent = isLocked
+        ? `🔒 최소 ${stageInfo.requiredPlayers}명이 필요합니다 (현재 ${connectedCount}명)`
+        : `🚀 [${stageInfo.name}] 시작하기`;
+    }
   }
 
   // 인트로 화면 초기화 및 표시 여부 판별 (QR 스캔 학생은 직행)
@@ -295,7 +352,8 @@ class PicoParkApp {
 
       const picked = candidates[Math.floor(Math.random() * candidates.length)];
       this.selectStartStage.value = picked.index;
-      this.updateRequiredCountLabel();
+      this.activeCategoryIndex = Math.min(5, Math.floor(picked.index / 10));
+      this.populate50StagesDropdown();
 
       if (this.playMode === "SELECT") {
         this.autoPickPlayers();
@@ -436,13 +494,29 @@ class PicoParkApp {
     window.addEventListener("keydown", unlockAudio, { once: true });
     window.addEventListener("touchstart", unlockAudio, { once: true });
 
-    // 게임 시작 버튼 (학급 전원 100% 동시 출전 보장)
+    // 게임 시작 버튼 (스테이지 최소 인원 엄격 검증 & 대표 선수 선발 모드 지원)
     this.btnStartGame.addEventListener("click", () => {
       const stageIdx = parseInt(this.selectStartStage.value, 10) || 0;
       const difficulty = this.selectDifficulty.value || "NORMAL";
-      
-      // 누락자 없이 접속한 학생 전원이 100% 함께 출전하도록 보장
-      const activeIds = Array.from(network.players.keys());
+      const summaries = getAllStageSummaries();
+      const stageInfo = summaries[stageIdx] || summaries[0];
+      const req = stageInfo.requiredPlayers || 1;
+      const connectedCount = network.players.size;
+
+      if (connectedCount < req) {
+        this.showToast(`🔒 이 스테이지는 최소 ${req}명이 모여야 시작할 수 있습니다! (현재 ${connectedCount}명)`);
+        return;
+      }
+
+      let activeIds;
+      if (this.playMode === "SELECT") {
+        if (this.selectedPlayerIds.size !== req) {
+          this.autoPickPlayers();
+        }
+        activeIds = Array.from(this.selectedPlayerIds);
+      } else {
+        activeIds = Array.from(network.players.keys());
+      }
 
       network.startGame(stageIdx, difficulty, activeIds);
     });
@@ -1098,32 +1172,63 @@ class PicoParkApp {
 
     if (!this.currentStage) return;
 
-    // 1. 그리드 배경
-    ctx.fillStyle = "#f8fafc";
+    // 1. 토이박스 아케이드 배경 (파스텔 하늘 + 구름 + 원경 언덕)
+    const skyGrad = ctx.createLinearGradient(0, 0, 0, this.canvas.height);
+    skyGrad.addColorStop(0, "#e0f2fe");
+    skyGrad.addColorStop(0.65, "#f0f9ff");
+    skyGrad.addColorStop(1, "#fefce8");
+    ctx.fillStyle = skyGrad;
     ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
-    ctx.strokeStyle = "#e2e8f0";
-    ctx.lineWidth = 1;
-    for (let x = 0; x < this.canvas.width; x += 40) {
-      ctx.beginPath();
-      ctx.moveTo(x, 0);
-      ctx.lineTo(x, this.canvas.height);
-      ctx.stroke();
-    }
-    for (let y = 0; y < this.canvas.height; y += 40) {
-      ctx.beginPath();
-      ctx.moveTo(0, y);
-      ctx.lineTo(this.canvas.width, y);
-      ctx.stroke();
-    }
+    // 부드러운 원경 언덕
+    ctx.fillStyle = "rgba(186, 230, 253, 0.45)";
+    ctx.beginPath();
+    ctx.moveTo(0, 720);
+    ctx.quadraticCurveTo(220, 520, 480, 620);
+    ctx.quadraticCurveTo(780, 480, 1040, 600);
+    ctx.quadraticCurveTo(1180, 540, 1280, 610);
+    ctx.lineTo(1280, 720);
+    ctx.closePath();
+    ctx.fill();
 
-    // 2. 플랫폼 타일 그리기
-    ctx.fillStyle = "#334155";
+    // 떠다니는 몽실몽실 구름
+    const cloudDrift = (Date.now() * 0.012) % 1400;
+    const drawCloud = (cx, cy, scale) => {
+      const x = ((cx + cloudDrift) % 1400) - 100;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.78)";
+      ctx.beginPath();
+      ctx.arc(x, cy, 20 * scale, 0, Math.PI * 2);
+      ctx.arc(x + 18 * scale, cy - 8 * scale, 24 * scale, 0, Math.PI * 2);
+      ctx.arc(x + 38 * scale, cy, 18 * scale, 0, Math.PI * 2);
+      ctx.fill();
+    };
+    drawCloud(120, 130, 1.0);
+    drawCloud(560, 105, 0.85);
+    drawCloud(980, 150, 1.1);
+
+    // 2. 토이박스 우드/잔디 플랫폼 타일 그리기
     this.currentStage.platforms.forEach(plat => {
-      ctx.fillRect(plat.x, plat.y, plat.width, plat.height);
-      ctx.fillStyle = "#64748b";
-      ctx.fillRect(plat.x, plat.y, plat.width, 6);
-      ctx.fillStyle = "#334155";
+      ctx.save();
+      const r = Math.min(8, plat.height / 2);
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(plat.x, plat.y, plat.width, plat.height, r);
+      else ctx.rect(plat.x, plat.y, plat.width, plat.height);
+      ctx.fillStyle = "#b45309";
+      ctx.fill();
+
+      // 상단 잔디/우드 캡
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = "#22c55e";
+      ctx.fillRect(plat.x, plat.y, plat.width, Math.min(10, plat.height * 0.4));
+      ctx.fillStyle = "#4ade80";
+      ctx.fillRect(plat.x, plat.y, plat.width, 4);
+      ctx.restore();
+
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#78350f";
+      ctx.stroke();
+      ctx.restore();
     });
 
     // 3. 기믹 오브젝트 그리기
@@ -1242,27 +1347,48 @@ class PicoParkApp {
 
       ctx.restore();
     } else {
-      // 일반 스테이지 HUD
-      ctx.fillStyle = "#0f172a";
-      ctx.font = "bold 18px sans-serif";
-      ctx.textAlign = "left";
-      const diffTag = this.currentDifficulty === "EASY" ? " [쉬움]" : this.currentDifficulty === "HARD" ? " [매운맛]" : "";
-      const reqTag = `[${this.currentStage.requiredPlayers}인 추천]`;
-      ctx.fillText(`${reqTag} ${this.currentStage.name}${diffTag}`, 24, 38);
-
-      ctx.font = "14px sans-serif";
-      ctx.fillStyle = "#64748b";
-      ctx.fillText(this.currentStage.description, 24, 62);
-
+      // 일반 스테이지 플로팅 필(Pill) HUD
+      ctx.save();
+      const diffTag = this.currentDifficulty === "EASY" ? "🌱 쉬움" : this.currentDifficulty === "HARD" ? "🔥 매운맛" : "⚡ 보통";
       const entered = this.gimmickManager.door.enteredPlayers ? this.gimmickManager.door.enteredPlayers.size : 0;
-      ctx.textAlign = "right";
+
+      // 좌측 스테이지 정보 카드
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(18, 12, 660, 60, 14);
+      else ctx.rect(18, 12, 660, 60);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = "#4f46e5";
       ctx.font = "bold 16px sans-serif";
-      ctx.fillStyle = this.gimmickManager.doorUnlocked ? "#10b981" : "#475569";
-      ctx.fillText(`🚪 탈출 현황: ${entered} / ${activeCount}명 (총 접속 ${network.players.size}명)`, this.canvas.width - 24, 38);
+      ctx.textAlign = "left";
+      ctx.fillText(`👥 ${this.currentStage.requiredPlayers}인 이상 · ${this.currentStage.name} (${diffTag})`, 34, 36);
 
       ctx.font = "13px sans-serif";
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillText("A/D (이동) · Space (점프) · 벤치는 스마트폰으로 응원!", this.canvas.width - 24, 62);
+      ctx.fillStyle = "#475569";
+      ctx.fillText(this.currentStage.description, 34, 58);
+
+      // 우측 탈출 현황 카드
+      ctx.fillStyle = "rgba(255, 255, 255, 0.92)";
+      ctx.strokeStyle = this.gimmickManager.doorUnlocked ? "#22c55e" : "#cbd5e1";
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(this.canvas.width - 330, 12, 312, 60, 14);
+      else ctx.rect(this.canvas.width - 330, 12, 312, 60);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = "right";
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillStyle = this.gimmickManager.doorUnlocked ? "#16a34a" : "#334155";
+      ctx.fillText(`🚪 탈출: ${entered} / ${activeCount}명 (접속 ${network.players.size}명)`, this.canvas.width - 32, 36);
+
+      ctx.font = "12px sans-serif";
+      ctx.fillStyle = "#64748b";
+      ctx.fillText("각자 기기로 조작 · A/D 또는 ◀/▶ 이동 · Space 점프", this.canvas.width - 32, 58);
+      ctx.restore();
     }
   }
 

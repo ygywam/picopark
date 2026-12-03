@@ -989,6 +989,309 @@ body {
   background: rgba(255, 255, 255, 0.35);
 }
 
+/* =========================================================
+   토이박스 아케이드 라이트 테마 오버라이드 & 스테이지 카드 UI
+   ========================================================= */
+body {
+  background: radial-gradient(circle at 20% 20%, #e0f2fe 0%, #f8fafc 45%, #fefce8 100%);
+  padding-top: 64px;
+  overflow-y: auto;
+}
+
+.game-header {
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom: 2px solid #e2e8f0;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+}
+
+.logo-area {
+  white-space: nowrap;
+}
+
+.lobby-screen,
+.room-screen {
+  border: 2px solid #e2e8f0;
+  border-bottom: 5px solid #cbd5e1;
+  border-radius: 22px;
+  box-shadow: 0 18px 36px -12px rgba(30, 41, 59, 0.12);
+}
+
+.room-screen {
+  max-height: calc(100vh - 84px);
+  overflow-y: auto;
+  padding: 20px 24px;
+}
+
+.room-body {
+  flex: 0 0 auto;
+  overflow: visible;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .game-header {
+    padding: 0 10px;
+  }
+  .logo-area {
+    font-size: 0.85rem;
+  }
+  .logo-badge,
+  .btn-theme-badge,
+  .vol-control-wrap,
+  #btn-change-players,
+  #header-room-chip > span:first-child {
+    display: none !important;
+  }
+  .header-status {
+    gap: 6px;
+  }
+  .room-chip {
+    padding: 4px 8px;
+    font-size: 0.78rem;
+  }
+  .room-screen {
+    padding: 16px;
+  }
+  .room-body {
+    flex-direction: column;
+  }
+}
+
+.btn {
+  border-bottom-width: 4px;
+  border-bottom-style: solid;
+  transition: transform 0.08s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  border-bottom-width: 2px;
+}
+
+.btn-primary {
+  border-bottom-color: #3730a3;
+}
+
+.btn-success {
+  border-bottom-color: #047857;
+}
+
+.btn-secondary {
+  border-bottom-color: #cbd5e1;
+}
+
+.btn:disabled {
+  background: #cbd5e1 !important;
+  color: #64748b !important;
+  border-color: #94a3b8 !important;
+  cursor: not-allowed;
+  opacity: 0.85;
+}
+
+#game-canvas {
+  border: 3px solid #cbd5e1;
+  border-bottom-width: 6px;
+  border-radius: 18px;
+  box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.16);
+}
+
+/* 스테이지 카드 브라우저 */
+.host-settings-card {
+  background: #f8fafc;
+  border: 2px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 14px;
+}
+
+.host-settings-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.difficulty-select {
+  width: auto !important;
+  padding: 6px 10px !important;
+  font-size: 0.85rem !important;
+  font-weight: 700;
+  border-radius: 10px !important;
+}
+
+.btn-random-pill {
+  width: auto !important;
+  padding: 6px 14px !important;
+  font-size: 0.85rem !important;
+  font-weight: 800 !important;
+  color: #4f46e5 !important;
+  border-color: #c7d2fe !important;
+  border-bottom-color: #818cf8 !important;
+  background: #eef2ff !important;
+}
+
+.stage-category-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+  scrollbar-width: thin;
+}
+
+.cat-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9999px;
+  border: 1.5px solid #cbd5e1;
+  border-bottom-width: 3px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.12s ease;
+}
+
+.cat-tab-btn:hover {
+  background: #f1f5f9;
+}
+
+.cat-tab-btn.active {
+  background: #4f46e5;
+  color: #ffffff;
+  border-color: #3730a3;
+}
+
+.cat-count-pill {
+  background: rgba(15, 23, 42, 0.08);
+  padding: 1px 6px;
+  border-radius: 9999px;
+  font-size: 0.72rem;
+}
+
+.cat-tab-btn.active .cat-count-pill {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+.stage-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  max-height: 196px;
+  overflow-y: auto;
+  padding: 2px;
+  margin-bottom: 10px;
+}
+
+.stage-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 12px;
+  border: 2px solid #e2e8f0;
+  border-bottom: 4px solid #cbd5e1;
+  background: #ffffff;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.08s ease, border-color 0.12s ease, background-color 0.12s ease;
+}
+
+.stage-card:hover {
+  border-color: #818cf8;
+  transform: translateY(-1px);
+}
+
+.stage-card.selected {
+  border-color: #4f46e5;
+  border-bottom-color: #3730a3;
+  background: #eef2ff;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.16);
+}
+
+.stage-card.locked {
+  background: #f1f5f9;
+  opacity: 0.72;
+}
+
+.stage-card-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
+}
+
+.stage-num-badge {
+  background: #1e293b;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.stage-card.selected .stage-num-badge {
+  background: #4f46e5;
+}
+
+.stage-req-pill {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 9999px;
+  background: #dcfce7;
+  color: #166534;
+}
+
+.stage-req-pill.locked {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.stage-card-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #1e293b;
+  line-height: 1.25;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.stage-card-meta {
+  display: flex;
+  gap: 4px;
+}
+
+.stage-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
+
+.play-mode-bar {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* 화면 가시성 제어 */
 .hidden {
   display: none !important;

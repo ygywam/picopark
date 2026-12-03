@@ -13,10 +13,12 @@ export class GimmickManager {
     this.onWrongKey = null; // 오답 열쇠 거부 시 콜백
   }
 
-  // 스테이지 데이터로부터 기믹 초기화 및 인원수에 맞춘 동적 조정
+  // 스테이지 데이터로부터 기믹 초기화 및 필요 인원수 반영
   initGimmicks(stageData, playerCount = 1) {
     this.stageCleared = false;
     this.doorUnlocked = false;
+    this.requiredPlayers = stageData.requiredPlayers || 1;
+    this.currentPlayerCount = playerCount;
 
     // 1. 단어 열쇠 / 복수 열쇠 초기화 (십계명 특별 스테이지 및 일반 스테이지 완벽 호환)
     const rawKeys = stageData.keys && stageData.keys.length > 0 
@@ -50,9 +52,7 @@ export class GimmickManager {
       targetId: sw.targetId
     }));
 
-    // 3. 거대 협동 블록 초기화 (필요 추진 인원수 동적 계산)
-    // 2명이면 1명, 인원이 많아지면 최대 3~5명 협동 요구
-    const reqPushers = Math.max(1, Math.min(4, Math.ceil(playerCount * 0.4)));
+    // 3. 거대 협동 블록 초기화 (스테이지 지정 필요 인원수 엄격 준수)
     this.pushBlocks = (stageData.pushBlocks || []).map(pb => ({
       x: pb.x,
       y: pb.y,
@@ -60,7 +60,8 @@ export class GimmickManager {
       height: pb.height || 72,
       vx: 0,
       vy: 0,
-      requiredPushers: reqPushers
+      currentPushers: 0,
+      requiredPushers: pb.requiredPushers || this.requiredPlayers || 1
     }));
 
     // 4. 연동 브릿지/문
@@ -70,6 +71,7 @@ export class GimmickManager {
       width: br.width,
       height: br.height,
       isActive: false,
+      requireAll: br.requireAll === true,
       triggerSwitchId: br.triggerSwitchId
     }));
 
@@ -133,8 +135,8 @@ export class GimmickManager {
       const relatedSwitches = this.switches.filter(s => s.targetId === br.triggerSwitchId);
       if (relatedSwitches.length === 0) return;
 
-      // 다인 동시 스위치인지 여부 확인
-      const isSimultaneous = relatedSwitches.length > 1 && br.triggerSwitchId.includes("all");
+      // 다인 동시 스위치인지 여부 확인 (명시적 requireAll 또는 'all' 키워드)
+      const isSimultaneous = relatedSwitches.length > 1 && (br.requireAll || br.triggerSwitchId.includes("all"));
 
       let activeNow = false;
       if (isSimultaneous) {
@@ -178,6 +180,9 @@ export class GimmickManager {
           }
         }
       });
+
+      // 현재 밀고 있는 인원수 기록 (블록 위 실시간 게이지 표시용)
+      block.currentPushers = Math.max(leftPushers, rightPushers);
 
       // 요구 인원수 충족 시에만 블록 이동
       if (leftPushers >= block.requiredPushers) {
@@ -276,73 +281,162 @@ export class GimmickManager {
         }
       });
 
-      // 모든 플레이어가 문 안으로 들어왔을 때 스테이지 클리어!
-      if (playerList.length > 0 && this.door.enteredPlayers.size >= playerList.length) {
+      // 모든 플레이어가 문 안으로 들어왔을 때(최소 필요 인원수 충족 필수) 스테이지 클리어!
+      const minNeeded = Math.max(playerList.length, this.requiredPlayers || 1);
+      if (playerList.length > 0 && this.door.enteredPlayers.size >= minNeeded) {
         this.stageCleared = true;
         if (sound) sound.playStageClear();
       }
     }
   }
 
-  // 기믹 렌더링
+  // 기믹 렌더링 (토이박스 아케이드 스타일)
   draw(ctx) {
-    // 1. 발판 스위치 그리기
+    // 1. 발판 스위치 그리기 (입체 압력 버튼)
     this.switches.forEach(sw => {
-      ctx.fillStyle = sw.isPressed ? "#10b981" : "#f59e0b";
-      const h = sw.isPressed ? 4 : 8;
-      const y = sw.isPressed ? sw.y + 4 : sw.y;
-      ctx.fillRect(sw.x, y, sw.width, h);
+      // 받침대
+      ctx.fillStyle = "#475569";
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(sw.x - 2, sw.y + 6, sw.width + 4, 6, 3);
+      else ctx.rect(sw.x - 2, sw.y + 6, sw.width + 4, 6);
+      ctx.fill();
 
-      ctx.fillStyle = "#334155";
-      ctx.font = "bold 9px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText("STEP", sw.x + sw.width / 2, sw.y - 2);
+      // 버튼 상판
+      const h = sw.isPressed ? 4 : 9;
+      const y = sw.isPressed ? sw.y + 3 : sw.y - 2;
+      ctx.fillStyle = sw.isPressed ? "#10b981" : "#f43f5e";
+      ctx.strokeStyle = sw.isPressed ? "#047857" : "#be123c";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(sw.x + 2, y, sw.width - 4, h, 4);
+      else ctx.rect(sw.x + 2, y, sw.width - 4, h);
+      ctx.fill();
+      ctx.stroke();
     });
 
     // 2. 브릿지/가동 벽 그리기
     this.bridges.forEach(br => {
       if (br.isActive) {
-        ctx.fillStyle = "rgba(16, 185, 129, 0.85)";
-        ctx.fillRect(br.x, br.y, br.width, br.height);
+        ctx.fillStyle = "#34d399";
         ctx.strokeStyle = "#059669";
-        ctx.strokeRect(br.x, br.y, br.width, br.height);
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(br.x, br.y, br.width, br.height, 6);
+        else ctx.rect(br.x, br.y, br.width, br.height);
+        ctx.fill();
+        ctx.stroke();
+
+        // 상단 하이라이트
+        ctx.fillStyle = "rgba(255, 255, 255, 0.35)";
+        ctx.fillRect(br.x + 4, br.y + 2, Math.max(0, br.width - 8), 4);
       } else {
-        // 비활성 점선 표시
-        ctx.strokeStyle = "#cbd5e1";
+        // 비활성 점선 표시 + 동시 스위치 필요 안내
+        ctx.strokeStyle = br.requireAll ? "rgba(244, 63, 94, 0.55)" : "rgba(148, 163, 184, 0.7)";
         ctx.lineWidth = 2;
-        ctx.setLineDash([4, 4]);
-        ctx.strokeRect(br.x, br.y, br.width, br.height);
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(br.x, br.y, br.width, br.height, 6);
+        else ctx.rect(br.x, br.y, br.width, br.height);
+        ctx.stroke();
         ctx.setLineDash([]);
       }
     });
 
-    // 3. 거대 협동 블록 그리기
+    // 3. 거대 협동 블록 그리기 (나무 상자 X자 패턴 + 실시간 인원 게이지)
     this.pushBlocks.forEach(pb => {
-      ctx.fillStyle = "#94a3b8";
-      ctx.fillRect(pb.x, pb.y, pb.width, pb.height);
-      ctx.strokeStyle = "#475569";
-      ctx.lineWidth = 2.5;
-      ctx.strokeRect(pb.x, pb.y, pb.width, pb.height);
+      const cur = pb.currentPushers || 0;
+      const req = pb.requiredPushers || 1;
+      const isEnough = cur >= req;
 
-      // 필요 인원 안내 문구
+      ctx.save();
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(pb.x, pb.y, pb.width, pb.height, 8);
+      else ctx.rect(pb.x, pb.y, pb.width, pb.height);
+      ctx.fillStyle = isEnough ? "#fbbf24" : "#d97706";
+      ctx.fill();
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#78350f";
+      ctx.stroke();
+
+      // 내부 나무 틀 & X자 보강재
+      const pad = 7;
+      ctx.fillStyle = isEnough ? "#fde68a" : "#f59e0b";
+      ctx.fillRect(pb.x + pad, pb.y + pad, pb.width - pad * 2, pb.height - pad * 2);
+      ctx.strokeStyle = "rgba(120, 53, 15, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(pb.x + pad, pb.y + pad);
+      ctx.lineTo(pb.x + pb.width - pad, pb.y + pb.height - pad);
+      ctx.moveTo(pb.x + pb.width - pad, pb.y + pad);
+      ctx.lineTo(pb.x + pad, pb.y + pb.height - pad);
+      ctx.stroke();
+
+      // 필요 인원 배지 (실시간 게이지)
+      const badgeW = Math.min(pb.width - 6, 58);
+      const badgeH = 22;
+      const bx = pb.x + (pb.width - badgeW) / 2;
+      const by = pb.y + (pb.height - badgeH) / 2;
+      ctx.fillStyle = isEnough ? "#15803d" : "rgba(15, 23, 42, 0.85)";
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(bx, by, badgeW, badgeH, 11);
+      else ctx.rect(bx, by, badgeW, badgeH);
+      ctx.fill();
+
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 13px sans-serif";
+      ctx.font = "bold 12px sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText(`👥 ${pb.requiredPushers}명`, pb.x + pb.width / 2, pb.y + pb.height / 2 + 5);
+      ctx.textBaseline = "middle";
+      ctx.fillText(`👥 ${cur}/${req}`, pb.x + pb.width / 2, pb.y + pb.height / 2 + 1);
+      ctx.restore();
     });
 
-    // 4. 탈출 문 그리기
-    ctx.fillStyle = this.doorUnlocked ? "#22c55e" : "#64748b";
-    ctx.fillRect(this.door.x, this.door.y, this.door.width, this.door.height);
-    // 문 프레임 및 문손잡이
+    // 4. 탈출 문 그리기 (아치형 토이박스 도어 + 인원 진행도)
+    ctx.save();
+    const dx = this.door.x;
+    const dy = this.door.y;
+    const dw = this.door.width;
+    const dh = this.door.height;
+
+    // 문 외곽 프레임
+    ctx.fillStyle = this.doorUnlocked ? "#16a34a" : "#475569";
     ctx.strokeStyle = "#1e293b";
     ctx.lineWidth = 3;
-    ctx.strokeRect(this.door.x, this.door.y, this.door.width, this.door.height);
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(dx, dy, dw, dh, [24, 24, 4, 4]);
+    else ctx.rect(dx, dy, dw, dh);
+    ctx.fill();
+    ctx.stroke();
+
+    // 문 안쪽
+    ctx.fillStyle = this.doorUnlocked ? "#86efac" : "#334155";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(dx + 6, dy + 6, dw - 12, dh - 8, [18, 18, 2, 2]);
+    else ctx.rect(dx + 6, dy + 6, dw - 12, dh - 8);
+    ctx.fill();
+
+    // 문 손잡이 / 열쇠 구멍
+    ctx.fillStyle = this.doorUnlocked ? "#15803d" : "#fbbf24";
+    ctx.beginPath();
+    ctx.arc(dx + dw - 13, dy + dh / 2 + 4, 3.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 문 위 상태 배지
+    const entered = this.door.enteredPlayers ? this.door.enteredPlayers.size : 0;
+    const target = Math.max(this.currentPlayerCount || 1, this.requiredPlayers || 1);
+    const labelText = this.doorUnlocked ? `OPEN ${entered}/${target}` : "LOCK";
+    ctx.font = "bold 11px sans-serif";
+    const lw = ctx.measureText(labelText).width + 14;
+    ctx.fillStyle = this.doorUnlocked ? "#16a34a" : "#1e293b";
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(dx + dw / 2 - lw / 2, dy - 26, lw, 20, 10);
+    else ctx.rect(dx + dw / 2 - lw / 2, dy - 26, lw, 20);
+    ctx.fill();
 
     ctx.fillStyle = this.doorUnlocked ? "#ffffff" : "#fbbf24";
-    ctx.font = "bold 12px sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText(this.doorUnlocked ? "OPEN" : "LOCK", this.door.x + this.door.width / 2, this.door.y - 6);
+    ctx.textBaseline = "middle";
+    ctx.fillText(labelText, dx + dw / 2, dy - 16);
+    ctx.restore();
 
     // 5. 단어 열쇠 / 황금 열쇠 그리기 (모든 열쇠 및 단어 카드 배지)
     const keyList = this.keys && this.keys.length > 0 ? this.keys : [this.key];
