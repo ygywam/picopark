@@ -1,0 +1,17 @@
+{
+  "name": "피코파크 웹 (PICO PARK Web)",
+  "short_name": "피코파크",
+  "description": "교실 협동 실시간 웹 멀티플레이어 플랫포머",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#e0f2fe",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

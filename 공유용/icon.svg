@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#4338ca"/>
+    </linearGradient>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#e0f2fe"/>
+      <stop offset="100%" stop-color="#fefce8"/>
+    </linearGradient>
+  </defs>
+  <!-- 둥근 앱 아이콘 배경 -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="28" y="28" width="456" height="456" rx="88" fill="url(#sky)"/>
+
+  <!-- 하단 잔디/우드 발판 -->
+  <rect x="28" y="376" width="456" height="108" rx="44" fill="#b45309"/>
+  <rect x="28" y="376" width="456" height="28" fill="#22c55e"/>
+  <rect x="28" y="376" width="456" height="10" fill="#4ade80"/>
+
+  <!-- 아래 고양이 캐릭터 (빨강) -->
+  <g transform="translate(156, 250)">
+    <polygon points="16,18 34,-24 58,14" fill="#ef4444" stroke="#1e293b" stroke-width="10" stroke-linejoin="round"/>
+    <polygon points="142,14 166,-24 184,18" fill="#ef4444" stroke="#1e293b" stroke-width="10" stroke-linejoin="round"/>
+    <rect x="0" y="10" width="200" height="124" rx="34" fill="#ef4444" stroke="#1e293b" stroke-width="10"/>
+    <circle cx="68" cy="64" r="12" fill="#ffffff"/>
+    <circle cx="71" cy="64" r="6" fill="#0f172a"/>
+    <circle cx="132" cy="64" r="12" fill="#ffffff"/>
+    <circle cx="135" cy="64" r="6" fill="#0f172a"/>
+    <path d="M88 90 Q100 102 112 90" fill="none" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/>
+  </g>
+
+  <!-- 위에 올라탄 고양이 캐릭터 (노랑) -->
+  <g transform="translate(176, 114)">
+    <polygon points="14,16 30,-20 50,12" fill="#facc15" stroke="#1e293b" stroke-width="10" stroke-linejoin="round"/>
+    <polygon points="110,12 130,-20 146,16" fill="#facc15" stroke="#1e293b" stroke-width="10" stroke-linejoin="round"/>
+    <rect x="0" y="8" width="160" height="114" rx="30" fill="#facc15" stroke="#1e293b" stroke-width="10"/>
+    <path d="M40 54 Q54 38 68 54" fill="none" stroke="#1e293b" stroke-width="9" stroke-linecap="round"/>
+    <path d="M92 54 Q106 38 120 54" fill="none" stroke="#1e293b" stroke-width="9" stroke-linecap="round"/>
+    <path d="M68 78 Q80 90 92 78" fill="none" stroke="#1e293b" stroke-width="8" stroke-linecap="round"/>
+  </g>
+
+  <!-- 황금 열쇠 배지 -->
+  <g transform="translate(382, 130)">
+    <circle cx="0" cy="0" r="30" fill="#facc15" stroke="#b45309" stroke-width="8"/>
+    <circle cx="0" cy="0" r="10" fill="#ffffff"/>
+    <path d="M0 30 L0 74 M0 54 L18 54 M0 70 L18 70" stroke="#b45309" stroke-width="10" stroke-linecap="round"/>
+  </g>
+</svg>
