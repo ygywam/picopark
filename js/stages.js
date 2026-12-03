@@ -119,18 +119,18 @@ const STAGE_DATABASE = [
     name: "STAGE 4 · 밧줄 번지점프",
     category: "2인 듀오",
     requiredPlayers: 2,
-    description: "한 명이 절벽 위에서 밧줄을 쥐고 버티는 동안, 친구가 절벽 아래로 매달려 열쇠를 낚아채세요!",
-    spawnPoint: { x: 120, y: 424 },
+    description: "한 명이 절벽 위에서 밧줄을 쥐고 버티는 동안, 친구가 절벽 아래로 매달려 열쇠를 낚아챈 뒤 함께 건너가세요!",
+    spawnPoint: { x: 120, y: 444 },
     ropeEnabled: true,
     platforms: [
-      { x: 0, y: 460, width: 440, height: 260 },
-      { x: 840, y: 460, width: 440, height: 260 }
+      { x: 0, y: 480, width: 460, height: 240 },
+      { x: 580, y: 480, width: 700, height: 240 }
     ],
-    bridges: [{ x: 440, y: 460, width: 400, height: 24, triggerSwitchId: "sw-rope-bridge" }],
-    switches: [{ x: 320, y: 450, targetId: "sw-rope-bridge", width: 54 }],
+    bridges: [],
+    switches: [],
     pushBlocks: [],
-    key: { x: 580, y: 580 },
-    door: { x: 1140, y: 396 }
+    key: { x: 505, y: 575 },
+    door: { x: 1120, y: 416 }
   }),
 
   // Stage 5
@@ -330,17 +330,18 @@ const STAGE_DATABASE = [
     name: "STAGE 13 · 3인 밧줄 절벽 번지",
     category: "3인 삼총사",
     requiredPlayers: 3,
-    description: "둘이서 절벽 위를 꽉 잡고 버티며, 한 명을 깊은 계곡 아래로 내려보내세요!",
+    description: "셋이 밧줄로 연결된 채 징검다리 절벽을 건너며 협곡 아래 열쇠를 낚아채세요!",
     spawnPoint: { x: 100, y: 424 },
     ropeEnabled: true,
     platforms: [
-      { x: 0, y: 460, width: 400, height: 260 },
-      { x: 880, y: 460, width: 400, height: 260 }
+      { x: 0, y: 460, width: 420, height: 260 },
+      { x: 520, y: 460, width: 120, height: 260 },
+      { x: 740, y: 460, width: 540, height: 260 }
     ],
-    bridges: [{ x: 400, y: 460, width: 480, height: 24, triggerSwitchId: "sw-rope-3p" }],
-    switches: [{ x: 260, y: 450, targetId: "sw-rope-3p", width: 54 }],
+    bridges: [],
+    switches: [],
     pushBlocks: [],
-    key: { x: 640, y: 600 },
+    key: { x: 675, y: 575 },
     door: { x: 1140, y: 396 }
   }),
 
@@ -500,11 +501,11 @@ const STAGE_DATABASE = [
       { x: 920, y: 460, width: 360, height: 260 }
     ],
     bridges: [
-      { x: 380, y: 460, width: 540, height: 24, triggerSwitchId: "sw-tri-master" },
-      { x: 840, y: 550, width: 80, height: 20, triggerSwitchId: "sw-tri-master" }
+      { x: 380, y: 460, width: 540, height: 24, triggerSwitchId: "sw-tri-master-step" },
+      { x: 840, y: 550, width: 80, height: 20, triggerSwitchId: "sw-tri-master-step" }
     ],
     switches: [
-      { x: 620, y: 630, targetId: "sw-tri-master", width: 54 }
+      { x: 620, y: 630, targetId: "sw-tri-master-step", width: 54 }
     ],
     pushBlocks: [],
     key: { x: 670, y: 570 },
@@ -585,17 +586,18 @@ const STAGE_DATABASE = [
     name: "STAGE 24 · 4인 더블 로프 번지",
     category: "4인 스쿼드",
     requiredPlayers: 4,
-    description: "둘이 지탱하고 둘이 매달려 협곡 아래의 열쇠를 이어받으세요!",
+    description: "넷이 밧줄로 연결되어 협곡 징검다리를 건너며 아래의 열쇠를 이어받으세요!",
     spawnPoint: { x: 100, y: 424 },
     ropeEnabled: true,
     platforms: [
       { x: 0, y: 460, width: 420, height: 260 },
-      { x: 860, y: 460, width: 420, height: 260 }
+      { x: 520, y: 460, width: 120, height: 260 },
+      { x: 740, y: 460, width: 540, height: 260 }
     ],
-    bridges: [{ x: 420, y: 460, width: 440, height: 24, triggerSwitchId: "sw-rope-4p" }],
-    switches: [{ x: 260, y: 450, targetId: "sw-rope-4p", width: 60 }],
+    bridges: [],
+    switches: [],
     pushBlocks: [],
-    key: { x: 640, y: 620 },
+    key: { x: 675, y: 580 },
     door: { x: 1140, y: 396 }
   }),
 
@@ -685,11 +687,14 @@ const STAGE_DATABASE = [
       { x: 880, y: 480, width: 400, height: 160 }
     ],
     switches: [
-      { x: 200, y: 630, targetId: "sw-4p-gate1", width: 50 },
-      { x: 350, y: 630, targetId: "sw-4p-gate2", width: 50 },
-      { x: 960, y: 470, targetId: "sw-4p-gate1", width: 50 }
+      { x: 200, y: 630, targetId: "sw-4p-gate1-step", width: 50 },
+      { x: 350, y: 630, targetId: "sw-4p-gate2-step", width: 50 },
+      { x: 960, y: 470, targetId: "sw-4p-gate1-step", width: 50 }
     ],
-    bridges: [{ x: 740, y: 560, width: 120, height: 20, triggerSwitchId: "sw-4p-gate1" }],
+    bridges: [
+      { x: 640, y: 580, width: 90, height: 20, triggerSwitchId: "sw-4p-gate2-step" },
+      { x: 740, y: 530, width: 120, height: 20, triggerSwitchId: "sw-4p-gate1-step" }
+    ],
     pushBlocks: [{ x: 500, y: 568, width: 72, height: 72, requiredPushers: 4 }],
     key: { x: 620, y: 500 },
     door: { x: 1140, y: 416 }
@@ -732,11 +737,11 @@ const STAGE_DATABASE = [
       { x: 940, y: 460, width: 340, height: 260 }
     ],
     bridges: [
-      { x: 340, y: 460, width: 600, height: 24, triggerSwitchId: "sw-4p-master" },
-      { x: 860, y: 550, width: 80, height: 20, triggerSwitchId: "sw-4p-master" }
+      { x: 340, y: 460, width: 600, height: 24, triggerSwitchId: "sw-4p-master-step" },
+      { x: 860, y: 550, width: 80, height: 20, triggerSwitchId: "sw-4p-master-step" }
     ],
     switches: [
-      { x: 620, y: 630, targetId: "sw-4p-master", width: 60 }
+      { x: 620, y: 630, targetId: "sw-4p-master-step", width: 60 }
     ],
     pushBlocks: [{ x: 500, y: 568, width: 80, height: 72, requiredPushers: 3 }],
     key: { x: 640, y: 520 },
@@ -819,17 +824,18 @@ const STAGE_DATABASE = [
     name: "STAGE 34 · 5인 로프 인간 체인",
     category: "5~6인 모둠",
     requiredPlayers: 5,
-    description: "5명이 사슬처럼 밧줄로 묶여 절벽 아래로 차례차례 매달려 내려갑니다!",
+    description: "5명이 사슬처럼 밧줄로 묶여 징검다리 협곡을 건너며 아래의 열쇠를 낚아채세요!",
     spawnPoint: { x: 100, y: 424 },
     ropeEnabled: true,
     platforms: [
       { x: 0, y: 460, width: 420, height: 260 },
-      { x: 860, y: 460, width: 420, height: 260 }
+      { x: 520, y: 460, width: 120, height: 260 },
+      { x: 740, y: 460, width: 540, height: 260 }
     ],
-    bridges: [{ x: 420, y: 460, width: 440, height: 24, triggerSwitchId: "sw-rope-5p" }],
-    switches: [{ x: 260, y: 450, targetId: "sw-rope-5p", width: 60 }],
+    bridges: [],
+    switches: [],
     pushBlocks: [],
-    key: { x: 640, y: 620 },
+    key: { x: 675, y: 585 },
     door: { x: 1140, y: 396 }
   }),
 
@@ -872,12 +878,12 @@ const STAGE_DATABASE = [
       { x: 600, y: 360, width: 680, height: 20 }
     ],
     bridges: [
-      { x: 200, y: 560, width: 90, height: 20, triggerSwitchId: "sw-6p-t1" },
-      { x: 500, y: 420, width: 90, height: 20, triggerSwitchId: "sw-6p-t2" }
+      { x: 200, y: 560, width: 90, height: 20, triggerSwitchId: "sw-6p-t1-step" },
+      { x: 500, y: 420, width: 90, height: 20, triggerSwitchId: "sw-6p-t2-step" }
     ],
     switches: [
-      { x: 100, y: 630, targetId: "sw-6p-t1", width: 50 },
-      { x: 400, y: 490, targetId: "sw-6p-t2", width: 50 }
+      { x: 100, y: 630, targetId: "sw-6p-t1-step", width: 50 },
+      { x: 400, y: 490, targetId: "sw-6p-t2-step", width: 50 }
     ],
     pushBlocks: [],
     key: { x: 760, y: 300 },
@@ -904,7 +910,8 @@ const STAGE_DATABASE = [
     ],
     bridges: [
       { x: 680, y: 560, width: 80, height: 20, triggerSwitchId: "sw-6p-step1" },
-      { x: 780, y: 500, width: 80, height: 20, triggerSwitchId: "sw-6p-step2" }
+      { x: 770, y: 505, width: 80, height: 20, triggerSwitchId: "sw-6p-step2" },
+      { x: 860, y: 455, width: 60, height: 20, triggerSwitchId: "sw-6p-step3" }
     ],
     pushBlocks: [],
     key: { x: 840, y: 440 },
@@ -968,11 +975,11 @@ const STAGE_DATABASE = [
       { x: 920, y: 460, width: 360, height: 260 }
     ],
     bridges: [
-      { x: 360, y: 460, width: 560, height: 24, triggerSwitchId: "sw-6p-final" },
-      { x: 840, y: 550, width: 80, height: 20, triggerSwitchId: "sw-6p-final" }
+      { x: 360, y: 460, width: 560, height: 24, triggerSwitchId: "sw-6p-final-step" },
+      { x: 840, y: 550, width: 80, height: 20, triggerSwitchId: "sw-6p-final-step" }
     ],
     switches: [
-      { x: 620, y: 630, targetId: "sw-6p-final", width: 60 }
+      { x: 620, y: 630, targetId: "sw-6p-final-step", width: 60 }
     ],
     pushBlocks: [{ x: 520, y: 568, width: 80, height: 72, requiredPushers: 4 }],
     key: { x: 660, y: 520 },
@@ -1211,11 +1218,11 @@ const STAGE_DATABASE = [
       { x: 940, y: 460, width: 340, height: 260 }
     ],
     bridges: [
-      { x: 340, y: 460, width: 600, height: 24, triggerSwitchId: "sw-grand-final" },
-      { x: 860, y: 550, width: 80, height: 20, triggerSwitchId: "sw-grand-final" }
+      { x: 340, y: 460, width: 600, height: 24, triggerSwitchId: "sw-grand-final-step" },
+      { x: 860, y: 550, width: 80, height: 20, triggerSwitchId: "sw-grand-final-step" }
     ],
     switches: [
-      { x: 640, y: 630, targetId: "sw-grand-final", width: 70 }
+      { x: 640, y: 630, targetId: "sw-grand-final-step", width: 70 }
     ],
     pushBlocks: [{ x: 500, y: 548, width: 100, height: 92, requiredPushers: 4 }],
     key: { x: 640, y: 500 },
@@ -1364,23 +1371,24 @@ const STAGE_DATABASE = [
     spawnPoint: { x: 100, y: 384 },
     ropeEnabled: true,
     platforms: [
-      { x: 0, y: 420, width: 360, height: 300 },
+      { x: 0, y: 420, width: 380, height: 300 },
+      { x: 480, y: 420, width: 120, height: 300 },
       { x: 920, y: 420, width: 360, height: 300 }
     ],
     bridges: [
-      { x: 360, y: 420, width: 560, height: 24, triggerSwitchId: "sw-cmd4-bridge" }
+      { x: 600, y: 420, width: 320, height: 24, triggerSwitchId: "sw-cmd4-bridge-step" }
     ],
     switches: [
-      { x: 260, y: 410, targetId: "sw-cmd4-bridge", width: 54 }
+      { x: 260, y: 410, targetId: "sw-cmd4-bridge-step", width: 54 }
     ],
     pushBlocks: [],
     keys: [
-      { x: 640, y: 540, word: "안식일", isCorrect: true }, // 절벽 중간 허공 (밧줄 번지 전용)
+      { x: 420, y: 520, word: "안식일", isCorrect: true },
       { x: 200, y: 370, word: "주일", isCorrect: false },
-      { x: 520, y: 640, word: "절기", isCorrect: false },
-      { x: 740, y: 640, word: "유월절", isCorrect: false }
+      { x: 520, y: 370, word: "절기", isCorrect: false },
+      { x: 740, y: 370, word: "유월절", isCorrect: false }
     ],
-    key: { x: 640, y: 540 },
+    key: { x: 420, y: 520 },
     door: { x: 1140, y: 356 }
   }),
 
