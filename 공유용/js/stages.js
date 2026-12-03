@@ -505,7 +505,8 @@ const STAGE_DATABASE = [
       { x: 840, y: 550, width: 80, height: 20, triggerSwitchId: "sw-tri-master-step" }
     ],
     switches: [
-      { x: 620, y: 630, targetId: "sw-tri-master-step", width: 54 }
+      { x: 620, y: 630, targetId: "sw-tri-master-step", width: 54 },
+      { x: 980, y: 450, targetId: "sw-tri-master-step", width: 54 }
     ],
     pushBlocks: [],
     key: { x: 670, y: 570 },
@@ -689,7 +690,8 @@ const STAGE_DATABASE = [
     switches: [
       { x: 200, y: 630, targetId: "sw-4p-gate1-step", width: 50 },
       { x: 350, y: 630, targetId: "sw-4p-gate2-step", width: 50 },
-      { x: 960, y: 470, targetId: "sw-4p-gate1-step", width: 50 }
+      { x: 900, y: 470, targetId: "sw-4p-gate2-step", width: 50 },
+      { x: 970, y: 470, targetId: "sw-4p-gate1-step", width: 50 }
     ],
     bridges: [
       { x: 640, y: 580, width: 90, height: 20, triggerSwitchId: "sw-4p-gate2-step" },
@@ -741,7 +743,8 @@ const STAGE_DATABASE = [
       { x: 860, y: 550, width: 80, height: 20, triggerSwitchId: "sw-4p-master-step" }
     ],
     switches: [
-      { x: 620, y: 630, targetId: "sw-4p-master-step", width: 60 }
+      { x: 620, y: 630, targetId: "sw-4p-master-step", width: 60 },
+      { x: 980, y: 450, targetId: "sw-4p-master-step", width: 60 }
     ],
     pushBlocks: [{ x: 500, y: 568, width: 80, height: 72, requiredPushers: 3 }],
     key: { x: 640, y: 520 },
@@ -883,7 +886,10 @@ const STAGE_DATABASE = [
     ],
     switches: [
       { x: 100, y: 630, targetId: "sw-6p-t1-step", width: 50 },
-      { x: 400, y: 490, targetId: "sw-6p-t2-step", width: 50 }
+      { x: 330, y: 490, targetId: "sw-6p-t1-step", width: 50 },
+      { x: 400, y: 490, targetId: "sw-6p-t2-step", width: 50 },
+      { x: 640, y: 350, targetId: "sw-6p-t2-step", width: 50 },
+      { x: 710, y: 350, targetId: "sw-6p-t1-step", width: 50 }
     ],
     pushBlocks: [],
     key: { x: 760, y: 300 },
@@ -906,7 +912,9 @@ const STAGE_DATABASE = [
       { x: 200, y: 630, targetId: "sw-6p-step1", width: 44 },
       { x: 360, y: 630, targetId: "sw-6p-step2", width: 44 },
       { x: 520, y: 630, targetId: "sw-6p-step3", width: 44 },
-      { x: 960, y: 410, targetId: "sw-6p-step1", width: 44 }
+      { x: 950, y: 410, targetId: "sw-6p-step1", width: 44 },
+      { x: 1010, y: 410, targetId: "sw-6p-step2", width: 44 },
+      { x: 1070, y: 410, targetId: "sw-6p-step3", width: 44 }
     ],
     bridges: [
       { x: 680, y: 560, width: 80, height: 20, triggerSwitchId: "sw-6p-step1" },
@@ -979,7 +987,8 @@ const STAGE_DATABASE = [
       { x: 840, y: 550, width: 80, height: 20, triggerSwitchId: "sw-6p-final-step" }
     ],
     switches: [
-      { x: 620, y: 630, targetId: "sw-6p-final-step", width: 60 }
+      { x: 620, y: 630, targetId: "sw-6p-final-step", width: 60 },
+      { x: 980, y: 450, targetId: "sw-6p-final-step", width: 60 }
     ],
     pushBlocks: [{ x: 520, y: 568, width: 80, height: 72, requiredPushers: 4 }],
     key: { x: 660, y: 520 },
@@ -1103,7 +1112,10 @@ const STAGE_DATABASE = [
     ],
     switches: [
       { x: 80, y: 630, targetId: "sw-all-t1", width: 44 },
-      { x: 240, y: 490, targetId: "sw-all-t2", width: 44 }
+      { x: 240, y: 490, targetId: "sw-all-t2", width: 44 },
+      { x: 470, y: 370, targetId: "sw-all-t1", width: 44 },
+      { x: 760, y: 250, targetId: "sw-all-t1", width: 44 },
+      { x: 820, y: 250, targetId: "sw-all-t2", width: 44 }
     ],
     pushBlocks: [],
     key: { x: 840, y: 200 },
@@ -1146,7 +1158,10 @@ const STAGE_DATABASE = [
       { x: 880, y: 460, width: 400, height: 260 }
     ],
     bridges: [{ x: 460, y: 460, width: 420, height: 24, triggerSwitchId: "sw-all-rope" }],
-    switches: [{ x: 300, y: 450, targetId: "sw-all-rope", width: 60 }],
+    switches: [
+      { x: 300, y: 450, targetId: "sw-all-rope", width: 60 },
+      { x: 940, y: 450, targetId: "sw-all-rope", width: 60 }
+    ],
     pushBlocks: [],
     key: { x: 650, y: 620 },
     door: { x: 1140, y: 396 }
@@ -1222,7 +1237,8 @@ const STAGE_DATABASE = [
       { x: 860, y: 550, width: 80, height: 20, triggerSwitchId: "sw-grand-final-step" }
     ],
     switches: [
-      { x: 640, y: 630, targetId: "sw-grand-final-step", width: 70 }
+      { x: 640, y: 630, targetId: "sw-grand-final-step", width: 70 },
+      { x: 980, y: 450, targetId: "sw-grand-final-step", width: 70 }
     ],
     pushBlocks: [{ x: 500, y: 548, width: 100, height: 92, requiredPushers: 4 }],
     key: { x: 640, y: 500 },
@@ -1379,7 +1395,8 @@ const STAGE_DATABASE = [
       { x: 600, y: 420, width: 320, height: 24, triggerSwitchId: "sw-cmd4-bridge-step" }
     ],
     switches: [
-      { x: 260, y: 410, targetId: "sw-cmd4-bridge-step", width: 54 }
+      { x: 260, y: 410, targetId: "sw-cmd4-bridge-step", width: 54 },
+      { x: 960, y: 410, targetId: "sw-cmd4-bridge-step", width: 54 }
     ],
     pushBlocks: [],
     keys: [

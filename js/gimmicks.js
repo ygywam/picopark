@@ -145,17 +145,11 @@ export class GimmickManager {
         activeNow = relatedSwitches.some(s => s.isPressed);
       }
 
-      // 도우미 발판(step, stairs, helper, ladder) 또는 다인 퍼즐 다리는 한 번 완성되면 영구 유지!
-      const isHelper = br.triggerSwitchId.includes("step") || 
-                       br.triggerSwitchId.includes("stairs") || 
-                       br.triggerSwitchId.includes("helper") ||
-                       br.triggerSwitchId.includes("ladder") ||
-                       isSimultaneous;
-
+      // 동시 스위치(requireAll)만 전원 동시 밟기 성공 시 영구 개방, 일반 릴레이/도우미 발판은 밟고 있는 동안만 유지!
       if (activeNow) {
         br.isActive = true;
-        if (isHelper) {
-          br.isLatched = true; // 영구 활성화 (아래에 남은 모든 친구들이 여유 있게 올라올 수 있도록 보장!)
+        if (isSimultaneous) {
+          br.isLatched = true;
         }
       } else if (!br.isLatched) {
         br.isActive = false;
