@@ -866,6 +866,11 @@ class PicoParkApp {
     }
   }
 
+  // 대형 화면(전자칠판, 태블릿 가로, 데스크톱) 여부 판별
+  isLargeTouchScreen() {
+    return Math.min(window.innerWidth, window.innerHeight) >= 700 || window.innerWidth >= 1024;
+  }
+
   // 가로/세로 화면 회전 안내 핸들러
   initOrientationHandler() {
     this.landscapeWarning = document.getElementById("landscape-warning");
@@ -876,13 +881,15 @@ class PicoParkApp {
         return;
       }
 
-      if (this.isTouchDevice) {
+      if (this.isTouchDevice && !network.isHost && !this.isLargeTouchScreen()) {
         const isPortrait = window.innerHeight > window.innerWidth;
         if (isPortrait) {
           this.landscapeWarning.classList.remove("hidden");
         } else {
           this.landscapeWarning.classList.add("hidden");
         }
+      } else {
+        this.landscapeWarning.classList.add("hidden");
       }
     };
 
@@ -912,7 +919,8 @@ class PicoParkApp {
     if (this.screenLobby) this.screenLobby.classList.add("hidden");
     if (this.screenSpectator) this.screenSpectator.classList.add("hidden");
 
-    if (this.isTouchDevice && this.mobilePlayMode === "GAMEPAD") {
+    // 방장(전자칠판/교사 PC)은 터치 기기 여부와 무관하게 항상 게임 화면 표시
+    if (!network.isHost && this.isTouchDevice && this.mobilePlayMode === "GAMEPAD") {
       this.screenGame.classList.add("hidden");
       this.screenGamepad.classList.remove("hidden");
       this.mobileControls.classList.add("hidden");
@@ -940,6 +948,10 @@ class PicoParkApp {
     }
 
     if (isHost) {
+      this.mobilePlayMode = "SCREEN";
+      if (this.mobileModeBar) this.mobileModeBar.classList.add("hidden");
+      if (this.screenGamepad) this.screenGamepad.classList.add("hidden");
+
       this.btnStartGame.classList.remove("hidden");
       if (this.btnSoloTest) this.btnSoloTest.classList.remove("hidden");
       this.hostStageSettings.classList.remove("hidden");
@@ -968,7 +980,13 @@ class PicoParkApp {
 
       if (this.isTouchDevice) {
         this.mobileModeBar.classList.remove("hidden");
-        this.showToast("기기를 가로로 쥐고 게임패드로 조작할 준비를 하세요!");
+        if (this.isLargeTouchScreen()) {
+          this.setMobilePlayMode("SCREEN");
+          this.showToast("큰 화면에서는 개인 화면 모드로 기본 설정되었습니다. 상단에서 패드 모드로 바꿀 수 있습니다.");
+        } else {
+          this.setMobilePlayMode("GAMEPAD");
+          this.showToast("기기를 가로로 쥐고 게임패드로 조작할 준비를 하세요!");
+        }
       }
     }
   }
@@ -1184,6 +1202,9 @@ class PicoParkApp {
     this.gameState = "PLAYING";
     this.screenRoom.classList.add("hidden");
     this.screenGame.classList.remove("hidden");
+    if (this.screenGamepad) this.screenGamepad.classList.add("hidden");
+    if (this.mobileModeBar) this.mobileModeBar.classList.add("hidden");
+    if (this.isTouchDevice && this.mobileControls) this.mobileControls.classList.remove("hidden");
 
     if (this.btnSoloSwitch) {
       this.btnSoloSwitch.classList.remove("hidden");
